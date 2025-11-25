@@ -1,0 +1,25 @@
+{{ formset.management_form }}
+{% for form in formset %}
+    <div class="mark-form grid grid-cols-2 gap-4 items-center p-3 border rounded-lg bg-white shadow-sm mb-2">
+        <!-- We display the subject name, but the actual subject ID is in the hidden field -->
+        <label class="text-sm font-medium text-gray-700">
+            {{ form.initial.subject_name }}
+            {% if not form.initial.subject_name %}
+                {{ form.instance.subject.name }}
+            {% endif %}
+        </label>
+        
+        <div class="flex flex-col">
+            {{ form.mark }}
+            
+            <!-- Hidden fields (like id, subject FK) -->
+            {% for hidden in form.hidden_fields %}
+                {{ hidden }}
+            {% endfor %}
+            
+            {% if form.mark.errors %}
+                <p class="text-red-500 text-xs italic mt-1">{{ form.mark.errors|striptags }}</p>
+            {% endif %}
+        </div>
+    </div>
+{% endfor %}

@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Student{% endblock %}
+
+{% block content %}
+<div class="container mx-auto p-4 md:p-8">
+    <div class="max-w-4xl mx-auto bg-white shadow-2xl rounded-xl p-6 md:p-10">
+        <h1 class="text-3xl font-extrabold text-green-700 mb-6 border-b pb-2">
+            New Student Enrollment & Mark Entry
+        </h1>
+        <p class="text-gray-600 mb-8">
+            Enter the student's details and their Continuous Assessment Test (CAT) marks for all associated subjects.
+        </p>
+
+        <!-- Message Block -->
+        {% if messages %}
+        <div class="mb-4">
+            {% for message in messages %}
+            <div
+                class="p-3 rounded-lg text-sm {% if message.tags == 'success' %}bg-green-100 text-green-800{% elif message.tags == 'error' %}bg-red-100 text-red-800{% else %}bg-blue-100 text-blue-800{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" id="student-entry-form" class="space-y-8">
+            {% csrf_token %}
+
+            <!-- SECTION 1: Student Details -->
+            <div class="p-6 border border-green-200 rounded-lg bg-green-50">
+                <h2 class="text-xl font-bold text-green-700 mb-4">Student Profile</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {% for field in student_form %}
+                    <div class="flex flex-col">
+                        <label for="{{ field.id_for_label }}" class="text-sm font-medium text-gray-700 mb-1">
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <p class="text-xs text-gray-500 mt-1">{{ field.help_text }}</p>
+                        {% endif %}
+                        {% if field.errors %}
+                        <p class="text-red-500 text-xs italic mt-1">{{ field.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- SECTION 2: Subject Marks (Dynamically Loaded) -->
+            <div class="p-6 border border-indigo-200 rounded-lg bg-indigo-50">
+                <h2 class="text-xl font-bold text-indigo-700 mb-4 flex justify-between items-center">
+                    Subject Marks (CAT Score)
+                    <span id="loading-indicator" class="hidden text-sm text-indigo-700 font-normal">
+                        Loading subjects... <span
+                            class="animate-spin inline-block h-4 w-4 border-2 border-t-2 border-indigo-500 border-opacity-50 rounded-full"></span>
+                    </span>
+                </h2>
+
+                <div id="marks-formset-container" class="space-y-4">
+                    <!-- Initial formset rendered by Django (if any) -->
+                    <!-- Initial formset rendered by Django (if any) -->
+                    {% if marks_formset.management_form %}
+                    {{ marks_formset.management_form }}
+                    {% endif %}
+
+                    {% if not marks_formset.forms %}
+                    <p class="text-gray-600">Please select a course to load the required subjects and marks form fields.
+                    </p>
+                    {% endif %}
+
+                    {% for form in marks_formset %}
+                    <div class="mark-form grid grid-cols-2 gap-4 items-center p-3 border rounded-lg bg-white shadow-sm">
+                        <label class="text-sm font-medium text-gray-700">{{ form.subject.value }}</label>
+                        <div class="flex flex-col">
+                            {{ form.mark }}
+                            {% for hidden in form.hidden_fields %}
+                            {{ hidden }}
+                            {% endfor %}
+                            {% if form.mark.errors %}
+                            <p class="text-red-500 text-xs italic mt-1">{{ form.mark.errors|striptags }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- SUBMIT BUTTON -->
+            <button type="submit"
+                class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-md transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                Save Student Record and Marks
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<style>
+    /* Standard CSS for form inputs (mimicking Tailwind utilities) */
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        width: 100%;
+        border: 1px solid #d1d5db;
+        /* gray-300 */
+        border-radius: 0.375rem;
+        /* rounded-md */
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        /* shadow-sm */
+        padding: 0.625rem;
+        /* p-2.5 */
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]):focus,
+    select:focus,
+    textarea:focus {
+        border-color: #6366f1;
+        /* focus:border-indigo-500 */
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // ID of the Course field in the student_form
+        const courseSelect = document.getElementById('id_course');
+        const marksContainer = document.getElementById('marks-formset-container');
+        const loadingIndicator = document.getElementById('loading-indicator');
+
+        // Function to fetch and display subject marks form fields
+        function loadSubjectMarks(courseId) {
+            if (!courseId) {
+                marksContainer.innerHTML = '<p class="text-gray-600">Please select a course to load the required subjects and marks form fields.</p>';
+                return;
+            }
+
+            loadingIndicator.classList.remove('hidden');
+
+            // Construct the URL using the defined AJAX endpoint name 
+            // The template tag will be processed by Django server-side
+            const url = '{% url "StudentMonitoring:get_subjects_ajax" %}';
+
+            const MAX_RETRIES = 3;
+            let currentRetry = 0;
+
+            function attemptFetch() {
+                const queryUrl = `${url}?course_id=${courseId}`;
+
+                fetch(queryUrl, {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        return response.text();
+                    })
+                    .then(html => {
+                        // Inject the returned HTML (which should contain the management form and subject forms)
+                        marksContainer.innerHTML = html;
+                    })
+                    .catch(error => {
+                        if (currentRetry < MAX_RETRIES) {
+                            const delay = Math.pow(2, currentRetry) * 1000;
+                            console.warn(`Fetch failed, retrying in ${delay}ms...`, error);
+                            currentRetry++;
+                            setTimeout(attemptFetch, delay);
+                        } else {
+                            console.error('Failed to load subjects after multiple retries:', error);
+                            marksContainer.innerHTML = `<p class="text-red-500">Error loading subjects. Please try refreshing the page. (${error.message})</p>`;
+                        }
+                    })
+                    .finally(() => {
+                        loadingIndicator.classList.add('hidden');
+                    });
+            }
+
+            attemptFetch();
+        }
+
+        // Event listener for course change
+        if (courseSelect) {
+            courseSelect.addEventListener('change', (e) => {
+                loadSubjectMarks(e.target.value);
+            });
+
+            // Initial load if a course is already selected (e.g., due to form errors on submission)
+            // This prevents overwriting pre-rendered forms if the page was submitted with errors
+            const initialChildrenCount = marksContainer.querySelectorAll('.mark-form').length;
+            if (courseSelect.value && initialChildrenCount === 0) {
+                loadSubjectMarks(courseSelect.value);
+            }
+        }
+    });
+</script>
+{% endblock content %}

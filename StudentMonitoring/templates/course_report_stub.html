@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-10">
+
+    <!-- Graphical Report Section -->
+    <div class="card bg-white p-6 rounded-xl">
+        <h2 class="text-2xl font-semibold text-primary mb-6 border-b pb-2 flex justify-between items-center">
+            Graphical Course Performance
+            <!-- Button to return to student list view - hypothetical, assuming one exists -->
+            <a href="{% url 'StudentMonitoring:overall_course_report' %}"
+                class="text-sm font-medium text-gray-500 hover:text-primary transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline mr-1" viewBox="0 0 20 20"
+                    fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M3 4a1 1 0 011-1h3a1 1 0 010 2H5.414l5.364 5.364a1 1 0 01-1.414 1.414L4 6.414V8a1 1 0 01-2 0V4a1 1 0 011-1z"
+                        clip-rule="evenodd" />
+                    <path fill-rule="evenodd" d="M16 11a1 1 0 011 1v3a1 1 0 11-2 0v-3a1 1 0 011-1z"
+                        clip-rule="evenodd" />
+                </svg>
+                Refresh Data
+            </a>
+        </h2>
+        <div class="h-96">
+            <canvas id="coursePerformanceChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Numerical Report Section -->
+    <div class="card bg-white p-6 rounded-xl">
+        <h2 class="text-2xl font-semibold text-primary mb-6 border-b pb-2">Numerical Course Summary</h2>
+        <div class="overflow-x-auto rounded-lg shadow-md">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider rounded-tl-lg">
+                            Course Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Student Count</th>
+                        <th
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider rounded-tr-lg">
+                            Average CAT Mark</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for course in course_stats %}
+                    <tr class="hover:bg-indigo-50 transition duration-150">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            <a href="{% url 'StudentMonitoring:configure_courses' course.pk %}"
+                                class="text-indigo-600 hover:text-indigo-900 hover:underline">
+                                {{ course.name }}
+                            </a>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ course.student_count }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                            <span
+                                class="font-bold {% if course.average_mark > 70 %}text-secondary{% elif course.average_mark > 50 %}text-accent{% else %}text-red-500{% endif %}">
+                                <!-- Format to two decimal places or show N/A -->
+                                {% if course.average_mark is not None %}
+                                {{ course.average_mark|floatformat:2 }}%
+                                {% else %}
+                                N/A
+                                {% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="px-6 py-4 text-center text-gray-500">No course data found. Please add
+                            students or configure courses.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Data passed from Django view
+    // The |safe filter is necessary here because chart_data_json is already a safe JSON string
+    const chartData = JSON.parse('{{ chart_data_json|safe }}');
+    const ctx = document.getElementById('coursePerformanceChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: chartData.labels,
+            datasets: [{
+                label: 'Average CAT Mark (%)',
+                data: chartData.averages,
+                backgroundColor: [
+                    '#4f46e5', // primary
+                    '#10b981', // secondary
+                    '#f59e0b', // accent
+                    '#3b82f6', // blue
+                    '#ef4444', // red
+                ],
+                borderColor: 'rgb(243, 244, 246)',
+                borderWidth: 1,
+                borderRadius: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    title: {
+                        display: true,
+                        text: 'Average Mark (%)'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: 'Average Performance by Course'
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock content %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-12">
+    <!-- Main Dashboard Title Update -->
+    <div class="text-center">
+        <!-- Re-use base.html's title area with a specific title for the home page -->
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-2">Student Monitoring Dashboard</h1>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- Link to Reports -->
+            <a href="{% url 'StudentMonitoring:overall_course_report' %}"
+                class="flex flex-col items-center justify-center p-6 bg-indigo-50 rounded-lg text-primary hover:bg-indigo-100 transition duration-150 shadow-md">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 mb-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                    <path fill-rule="evenodd"
+                        d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 3a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z"
+                        clip-rule="evenodd" />
+                </svg>
+                <span class="text-lg font-semibold">View Course Reports</span>
+                <span class="text-sm text-gray-500">Analyze performance trends</span>
+            </a>
+
+            <!-- Link to Data Entry -->
+            <a href="{% url 'StudentMonitoring:add_student' %}"
+                class="flex flex-col items-center justify-center p-6 bg-amber-50 rounded-lg text-accent hover:bg-amber-100 transition duration-150 shadow-md">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 mb-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
+                        clip-rule="evenodd" />
+                </svg>
+                <span class="text-lg font-semibold">Add Student Data</span>
+                <span class="text-sm text-gray-500">Record marks and enrollments</span>
+            </a>
+
+            <!-- Link to Course Configuration -->
+            <a href="{% url 'StudentMonitoring:configure_courses' %}"
+                class="flex flex-col items-center justify-center p-6 bg-green-50 rounded-lg text-secondary hover:bg-green-100 transition duration-150 shadow-md">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 mb-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M11.49 3.17c-.38-.21-.82-.37-1.28-.46l-.28-.07c-.42-.11-.84-.18-1.28-.18s-.86.07-1.28.18l-.28.07c-.46.09-.9.25-1.28.46l-.22.12-.22.12-.1.08c-.28.2-.55.43-.81.68l-.1.08c-.25.25-.47.53-.68.81l-.08.1-.12.22-.12.22c-.21.38-.37.82-.46 1.28l-.07.28c-.11.42-.18.84-.18 1.28s.07.86.18 1.28l.07.28c.09.46.25.9.46 1.28l.12.22.12.22.08.1c.2.28.43.55.68.81l.1.08c.25.25.53.47.81.68l.08.1.22.12.22.12c.38.21.82.37 1.28.46l.28.07c.42.11.84.18 1.28.18s.86-.07 1.28-.18l.28-.07c.46-.09.9-.25 1.28-.46l-.22-.12-.22-.12-.1-.08c-.28-.2-.55-.43-.81-.68l-.1-.08c-.25-.25-.47-.53-.68-.81l-.08-.1-.12-.22-.12-.22c-.21-.38-.37-.82-.46-1.28l-.07-.28c-.11-.42-.18-.84-.18-1.28s.07-.86.18-1.28l-.07-.28c-.09-.46-.25-.9-.46-1.28l-.12-.22-.12-.22-.08-.1c-.2-.28-.43-.55-.68-.81l-.1-.08c-.25-.25-.53-.47-.81-.68l-.08-.1-.22-.12-.22-.12c-.38-.21-.82-.37-1.28-.46l-.28-.07c-.42-.11-.84-.18-1.28-.18zM10 13a3 3 0 100-6 3 3 0 000 6z"
+                        clip-rule="evenodd" />
+                </svg>
+                <span class="text-lg font-semibold">Configure Courses</span>
+                <span class="text-sm text-gray-500">Manage subjects and weightings</span>
+            </a>
+
+        </div>
+    </div>
+</div>
+{% endblock content %}

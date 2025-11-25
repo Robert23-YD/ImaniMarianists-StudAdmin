@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ report_title|default:"IMANI MARIANISTS: Student Administration System" }}</title>
+    <!-- Load Tailwind CSS from CDN for modern, colourful styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configure custom colors and font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Define custom colors for consistent branding
+                        'primary': '#4f46e5', // Indigo-600
+                        'secondary': '#10b981', // Emerald-500
+                        'accent': '#f59e0b', // Amber-500
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Ensure Inter is applied globally */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom styles for rounded corners and elevation */
+        .card {
+            border-radius: 0.75rem; /* rounded-xl equivalent */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation Bar -->
+    <nav class="bg-primary shadow-lg p-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <!-- Brand Link -->
+            <!-- Link the logo back to the home/dashboard page -->
+            <a href="{% url 'StudentMonitoring:home' %}" class="text-2xl font-bold text-white tracking-wider">
+                Student Admin <span class="text-accent">| Monitoring</span>
+            </a>
+            
+            <!-- Navigation Links -->
+            <div class="flex space-x-4">
+                <!-- Reports Link -->
+                <a href="{% url 'StudentMonitoring:overall_course_report' %}" class="text-white hover:bg-indigo-700 p-2 rounded-lg transition duration-150 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-1" viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 110-2h2a1 1 0 110 2H2zm6 4a1 1 0 110-2h2a1 1 0 110 2H8zm-6-8a1 1 0 110-2h2a1 1 0 110 2H2zm6 0a1 1 0 110-2h2a1 1 0 110 2H8zm-6 4a1 1 0 110-2h2a1 1 0 110 2H2zm6 0a1 1 0 110-2h8a1 1 0 110 2H8zM10 4a1 1 0 110-2h8a1 1 0 110 2h-8zm0 12a1 1 0 100-2h8a1 1 0 100 2h-8z" /></svg>
+                    Reports
+                </a>
+                
+                <!-- Data Entry Link - Highlighted with Accent Color -->
+                <a href="{% url 'StudentMonitoring:add_student' %}" class="text-white bg-accent hover:bg-amber-600 p-2 rounded-lg font-semibold transition duration-150 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-1" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                    Data Entry
+                </a>
+                
+                <!-- Configure Courses Link -->
+                <a href="{% url 'StudentMonitoring:configure_courses' %}" class="text-white hover:bg-indigo-700 p-2 rounded-lg transition duration-150 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-1" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-.21-.82-.37-1.28-.46l-.28-.07c-.42-.11-.84-.18-1.28-.18s-.86.07-1.28.18l-.28.07c-.46.09-.9.25-1.28.46l-.22.12-.22.12-.1.08c-.28.2-.55.43-.81.68l-.1.08c-.25.25-.47.53-.68.81l-.08.1-.12.22-.12.22c-.21.38-.37.82-.46 1.28l-.07.28c-.11.42-.18.84-.18 1.28s.07.86.18 1.28l.07.28c.09.46.25.9.46 1.28l.12.22.12.22.08.1c.2.28.43.55.68.81l.1.08c.25.25.53.47.81.68l.08.1.22.12.22.12c.38.21.82.37 1.28.46l.28.07c.42.11.84.18 1.28.18s.86-.07 1.28-.18l.28-.07c.46-.09.9-.25 1.28-.46l.22-.12.22-.12.1-.08c.28-.2.55-.43.81-.68l.1-.08c.25-.25.47-.53.68-.81l.08-.1.12-.22.12-.22c.21-.38.37-.82.46-1.28l.07-.28c.11-.42.18-.84.18-1.28s-.07-.86-.18-1.28l-.07-.28c-.09-.46-.25-.9-.46-1.28l-.12-.22-.12-.22-.08-.1c-.2-.28-.43-.55-.68-.81l-.1-.08c-.25-.25-.53-.47-.81-.68l-.08-.1-.22-.12-.22-.12c-.38-.21-.82-.37-1.28-.46l-.28-.07c-.42-.11-.84-.18-1.28-.18zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" /></svg>
+                    Courses
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <!-- Title Block -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold text-gray-900 mb-2">{{ report_title|default:"Administration Dashboard" }}</h1>
+            <p class="text-xl text-gray-500">Monitoring overall development and progress.</p>
+        </div>
+        
+        <!-- Messages/Alerts (e.g., from Django messages framework) -->
+        {% if messages %}
+            <div class="space-y-3 mb-6">
+                {% for message in messages %}
+                    <div class="p-4 rounded-lg text-sm {% if message.tags == 'error' %}bg-red-100 text-red-700{% elif message.tags == 'success' %}bg-secondary/10 text-secondary{% elif message.tags == 'warning' %}bg-accent/10 text-accent{% else %}bg-blue-100 text-blue-700{% endif %} shadow-md" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}
+        <!-- Content from child templates will be inserted here -->
+        {% endblock content %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 p-4 text-center text-sm text-gray-500 border-t border-gray-200">
+        &copy; 2025 IMANI MARIANISTS: Student Administration System.
+    </footer>
+    
+    <!-- SCRIPT BLOCK: Load Chart.js at the end of the body for better performance -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    {% block extra_js %}
+    {% endblock extra_js %}
+</body>
+</html>

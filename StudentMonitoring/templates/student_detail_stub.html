@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-10">
+
+    <!-- Student Info Header -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-primary">
+        <div class="flex justify-between items-start">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">{{ student.first_name }} {{ student.last_name }}</h2>
+                <p class="text-gray-500">Student ID: <span class="font-mono text-gray-700">{{ student.student_id
+                        }}</span></p>
+                <p class="text-gray-500">Course: <span class="font-medium text-gray-700">{{ student.course.name
+                        }}</span></p>
+            </div>
+            <div class="text-right">
+                <p class="text-sm text-gray-500 uppercase tracking-wide">Overall Average</p>
+                <p
+                    class="text-3xl font-extrabold {% if overall_avg >= 70 %}text-green-600{% elif overall_avg >= 50 %}text-blue-600{% else %}text-red-600{% endif %}">
+                    {{ overall_avg }}%
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphical Report Section -->
+    <div class="card bg-white p-6 rounded-xl">
+        <h2 class="text-2xl font-semibold text-primary mb-6 border-b pb-2 flex justify-between items-center">
+            Performance Analysis
+            <a href="{% url 'StudentMonitoring:overall_course_report' %}"
+                class="text-sm font-medium text-gray-500 hover:text-primary transition duration-150">
+                Back to Course Overview
+            </a>
+        </h2>
+        <div class="h-96">
+            <canvas id="studentPerformanceChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Numerical Report Section -->
+    <div class="card bg-white p-6 rounded-xl">
+        <h2 class="text-2xl font-semibold text-primary mb-6 border-b pb-2">Detailed Subject Marks</h2>
+        <div class="overflow-x-auto rounded-lg shadow-md">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider rounded-tl-lg">
+                            Subject</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Student Mark</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Class
+                            Average</th>
+                        <th
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider rounded-tr-lg">
+                            Status</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for item in subject_data_list %}
+                    <tr class="hover:bg-indigo-50 transition duration-150">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ item.subject_name
+                            }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-800">
+                            {{ item.student_mark }}%
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ item.class_average }}%
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            {% if item.student_mark >= item.class_average %}
+                            <span
+                                class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                Above Average
+                            </span>
+                            {% else %}
+                            <span
+                                class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                                Below Average
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="px-6 py-4 text-center text-gray-500">No marks recorded for this student
+                            yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Data passed from Django view
+    const chartData = JSON.parse('{{ chart_data_json|safe }}');
+    const ctx = document.getElementById('studentPerformanceChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: chartData.labels,
+            datasets: [
+                {
+                    label: 'Student Mark',
+                    data: chartData.student_marks,
+                    backgroundColor: 'rgba(79, 70, 229, 0.8)', // Primary color
+                    borderColor: 'rgba(79, 70, 229, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                },
+                {
+                    label: 'Class Average',
+                    data: chartData.class_averages,
+                    backgroundColor: 'rgba(209, 213, 219, 0.5)', // Gray
+                    borderColor: 'rgba(209, 213, 219, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    type: 'line', // Mix chart types for better comparison
+                    tension: 0.3
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    title: {
+                        display: true,
+                        text: 'Mark (%)'
+                    }
+                }
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Student Performance vs Class Average'
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock content %}
